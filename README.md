@@ -176,13 +176,29 @@ sRTXSuperRes.
    - **RTX Video nodes** (sRTXSuperRes, sRTXFrameGen, sRTXVideoHDR): it downloads NVIDIA's `nvidia-vfx`
      0.2.0.0 wheel from [pypi.nvidia.com](https://pypi.nvidia.com/nvidia-vfx/) once (about 420 MB), checks
      its SHA-256 and puts only the DLLs each node needs into that node's `runtime\`. By downloading you
-     accept NVIDIA's terms. (Each of the three node folders also has its own `get_runtime.bat`.)
+     accept NVIDIA's terms. Nothing to download by hand for these three. (Each of their folders also has its own
+     `get_runtime.bat`.)
    - **Maxine nodes** (sRTXArtifactReduction, sRTXDenoise, sRTXGreenScreen, sRTXUpscale): they need the
-     **NVIDIA Video Effects SDK** installed on every machine that renders them, from
-     [NVIDIA's page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/). There is
-     one installer per GPU architecture (Turing / Ampere / Ada / Blackwell), so a script cannot pick it for
-     you: the end of `get_runtime.bat` (or `check_sdk.bat`) shows your GPU, the installer it needs and what
-     is installed.
+     **NVIDIA Video Effects SDK**, which you download **by hand** from NVIDIA and install on every machine that
+     renders these nodes. The end of `get_runtime.bat` (or `check_sdk.bat`) detects your GPU and prints the
+     exact file to take. What to download:
+
+     1. Open NVIDIA's page
+        [Broadcast SDK - Download Resources](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/).
+     2. Find the section **Video Effects**, **Version 0.7.6**.
+     3. Click the link for your GPU (one installer per GPU architecture, about 760-780 MB each):
+
+        | Your GPU | Link on NVIDIA's page | File |
+        |---|---|---|
+        | GeForce RTX 50, RTX PRO Blackwell | *For NVIDIA GeForce RTX 50 Series* | [`nvidia_video_effects_sdk_installer_v0.7.6_blackwell.exe`](https://international.download.nvidia.com/Windows/broadcast/sdk/VFX/nvidia_video_effects_sdk_installer_v0.7.6_blackwell.exe) |
+        | GeForce RTX 40, RTX Ada (RTX 2000-6000 Ada) | *For NVIDIA GeForce RTX 40 Series or NVIDIA RTX Ada Generation GPUs* | [`nvidia_video_effects_sdk_installer_v0.7.6_ada.exe`](https://international.download.nvidia.com/Windows/broadcast/sdk/VFX/nvidia_video_effects_sdk_installer_v0.7.6_ada.exe) |
+        | GeForce RTX 30, RTX A2000-A6000 | *For NVIDIA GeForce RTX 30 Series or NVIDIA RTX Ampere Generation GPUs* | [`nvidia_video_effects_sdk_installer_v0.7.6_ampere.exe`](https://international.download.nvidia.com/Windows/broadcast/sdk/VFX/nvidia_video_effects_sdk_installer_v0.7.6_ampere.exe) |
+        | GeForce RTX 20, Quadro RTX | *For NVIDIA GeForce RTX 20 Series or NVIDIA Quadro RTX* | [`nvidia_video_effects_sdk_installer_v0.7.6_turing.exe`](https://international.download.nvidia.com/Windows/broadcast/sdk/VFX/nvidia_video_effects_sdk_installer_v0.7.6_turing.exe) |
+
+     4. Run the installer with the defaults, then restart Nuke.
+
+     Not needed: *Version 1.3.0.0 - For NVIDIA RTX Spark Series* (another platform), the **Audio Effects** and
+     **AR** sections, and the NVIDIA Broadcast app. By downloading you accept NVIDIA's terms.
 3. Put the `sRTX` folder somewhere on your Nuke plugin path, usually `C:\Users\<you>\.nuke\`, and add to
    `C:\Users\<you>\.nuke\init.py` (create the file if it does not exist):
 
