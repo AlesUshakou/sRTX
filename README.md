@@ -46,7 +46,7 @@ and 17.1 on Windows x64.
 | Nuke | 15.1, 16.1, 17.0 or 17.1 (NukeX / Studio work the same) |
 | GPU | NVIDIA RTX (Turing or newer). **Tested on RTX PRO 6000 Blackwell.** |
 | Driver | 570.65 or newer |
-| RTX Video nodes | NVIDIA's `nvidia-vfx` runtime, **not included**: `get_runtime.bat` in each node folder downloads it |
+| RTX Video nodes | NVIDIA's `nvidia-vfx` runtime, **not included**: `sRTX\get_runtime.bat` downloads it |
 | Maxine nodes | The **NVIDIA Video Effects SDK** (0.7.x) installed on the machine, **not included**: [NVIDIA's download page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/), one installer per GPU architecture |
 
 ## The nodes
@@ -157,11 +157,14 @@ sRTXSuperRes.
 
    ```
    sRTX\
-     init.py, menu.py            add the node folders, the sRTX menu in the Nodes toolbar
-     sRTXSuperRes\               RTX Video nodes: get_runtime.bat, runtime\ (NVIDIA DLLs land here)
+     get_runtime.bat             downloads NVIDIA's runtime for all RTX Video nodes, checks the Maxine SDK (step 2)
+     check_sdk.bat               the Maxine SDK check alone
+     init.py, menu.py            add the node folders and the sTools > sRTX menu in the Nodes toolbar
+     sTools.png                  the menu icon
+     sRTXSuperRes\               RTX Video nodes: runtime\ (NVIDIA DLLs land here)
      sRTXFrameGen\
      sRTXVideoHDR\
-     sRTXArtifactReduction\      Maxine nodes: check_sdk.bat
+     sRTXArtifactReduction\      Maxine nodes (use the installed NVIDIA Video Effects SDK)
      sRTXDenoise\
      sRTXGreenScreen\
      sRTXUpscale\
@@ -169,18 +172,17 @@ sRTXSuperRes.
        init.py, README.md
    ```
 
-2. Get NVIDIA's runtime:
-   - **RTX Video nodes** (sRTXSuperRes, sRTXFrameGen, sRTXVideoHDR): double-click `get_runtime.bat` in each
-     of the three folders. It downloads NVIDIA's `nvidia-vfx` 0.2.0.0 wheel from
-     [pypi.nvidia.com](https://pypi.nvidia.com/nvidia-vfx/), checks its SHA-256 and extracts only the DLLs
-     that node needs into its `runtime\`. By downloading you accept NVIDIA's terms.
-   - **Maxine nodes** (sRTXArtifactReduction, sRTXDenoise, sRTXGreenScreen, sRTXUpscale): install the
-     **NVIDIA Video Effects SDK** from
-     [NVIDIA's page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/) on every
-     machine that renders them. There is one installer per GPU architecture (Turing / Ampere / Ada /
-     Blackwell); `check_sdk.bat` in any Maxine folder shows your GPU, the installer it needs and what is
-     installed.
-
+2. Double-click **`sRTX\get_runtime.bat`**:
+   - **RTX Video nodes** (sRTXSuperRes, sRTXFrameGen, sRTXVideoHDR): it downloads NVIDIA's `nvidia-vfx`
+     0.2.0.0 wheel from [pypi.nvidia.com](https://pypi.nvidia.com/nvidia-vfx/) once (about 420 MB), checks
+     its SHA-256 and puts only the DLLs each node needs into that node's `runtime\`. By downloading you
+     accept NVIDIA's terms. (Each of the three node folders also has its own `get_runtime.bat`.)
+   - **Maxine nodes** (sRTXArtifactReduction, sRTXDenoise, sRTXGreenScreen, sRTXUpscale): they need the
+     **NVIDIA Video Effects SDK** installed on every machine that renders them, from
+     [NVIDIA's page](https://www.nvidia.com/en-us/geforce/broadcasting/broadcast-sdk/resources/). There is
+     one installer per GPU architecture (Turing / Ampere / Ada / Blackwell), so a script cannot pick it for
+     you: the end of `get_runtime.bat` (or `check_sdk.bat`) shows your GPU, the installer it needs and what
+     is installed.
 3. Put the `sRTX` folder somewhere on your Nuke plugin path, usually `C:\Users\<you>\.nuke\`, and add to
    `C:\Users\<you>\.nuke\init.py` (create the file if it does not exist):
 
@@ -188,8 +190,8 @@ sRTXSuperRes.
    nuke.pluginAddPath('./sRTX')
    ```
 
-4. Restart Nuke. The nodes are in the **sRTX** menu of the Nodes toolbar (RTX Video / Maxine), or press Tab
-   and type the name.
+4. Restart Nuke. The nodes are in the **sTools** menu of the Nodes toolbar (the sTools icon), submenu
+   **sRTX**, or press Tab and type the name.
 
 Studio / pipeline install: any directory on `NUKE_PATH` works the same way. Each node folder's own
 `init.py` picks the build for the running Nuke; if there is none, the Nuke console says
@@ -210,7 +212,7 @@ Studio / pipeline install: any directory on `NUKE_PATH` works the same way. Each
 | Message / symptom | Meaning |
 |---|---|
 | `Unknown command sRTX...` | The `sRTX` folder is not on the plugin path, or no build for this Nuke version (see the console). |
-| `NVIDIA runtime file not found` (RTX Video nodes) | `get_runtime.bat` of that node has not run, or `runtime dir` points elsewhere. |
+| `NVIDIA runtime file not found` (RTX Video nodes) | `sRTX\get_runtime.bat` has not run, or `runtime dir` points elsewhere. |
 | `NVIDIA Video Effects SDK not found` (Maxine nodes) | Install the SDK; run `check_sdk.bat` to see what is missing. |
 | A Maxine model fails to load | The installed SDK is for another GPU architecture: `check_sdk.bat` names the right installer. |
 | `the input must be at least ... pixels` | Artifact Reduction / Upscale need 90 px, Denoise 80 px, Green Screen 288 px high. |
