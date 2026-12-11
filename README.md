@@ -25,6 +25,8 @@ the colour encoding the NVIDIA models expect (display-referred 0..1) and gives f
 keep their level instead of coming back as flat white. `sRTX-vX.Y-win64.zip` covers Nuke 15.1, 16.1, 17.0
 and 17.1 on Windows x64.
 
+<p align="center"><img src="docs/collage.png" alt="The seven sRTX node panels" width="100%"></p>
+
 | Node | What it does | NVIDIA component |
 |---|---|---|
 | [**sRTXSuperRes**](#srtxsuperres) | Upscale up to 4x, or denoise / deblur at the same size, 19 modes | RTX Video Super Resolution |
