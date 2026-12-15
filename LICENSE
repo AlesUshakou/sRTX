@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the sNeuralRender plugin code only. NVIDIA DLSS, the NGX
-runtime (_nvngx.dll), the Neural Rendering runtime (nvngx_dlssnr.dll) and the
-NVIDIA Optical Flow library (nvofapi64.dll) are NVIDIA software distributed
-under NVIDIA's own terms and are not part of this software.
+This license covers the sRTX plugin code only. The NVIDIA RTX Video runtime
+(nvidia-vfx) and the NVIDIA Video Effects SDK used by the Maxine nodes are
+NVIDIA software under NVIDIA's own terms; they are not part of this software
+and are not redistributed with it.
