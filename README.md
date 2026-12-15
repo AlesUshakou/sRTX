@@ -8,6 +8,7 @@ node graph: seven nodes, float in and float out, highlights kept.</p>
   <a href="https://github.com/AlesUshakou/sRTX/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/AlesUshakou/sRTX?style=flat-square&color=76b900"></a>
   <img alt="Nuke 15.1 | 16.1 | 17.0 | 17.1" src="https://img.shields.io/badge/Nuke-15.1%20%7C%2016.1%20%7C%2017.0%20%7C%2017.1-f26a21?style=flat-square">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square">
+  <a href="#linux-beta"><img alt="Linux x64 beta" src="https://img.shields.io/badge/Linux-x64%20beta-555555?style=flat-square"></a>
   <img alt="NVIDIA RTX" src="https://img.shields.io/badge/GPU-NVIDIA%20RTX-76b900?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
 </p>
@@ -17,13 +18,15 @@ node graph: seven nodes, float in and float out, highlights kept.</p>
   <a href="https://github.com/AlesUshakou/sRTX/releases/latest"><b>⬇ Download the latest release</b></a>
   &nbsp;·&nbsp; <a href="#the-nodes">The nodes</a>
   &nbsp;·&nbsp; <a href="#install">Install</a>
+  &nbsp;·&nbsp; <a href="#linux-beta">Linux (beta)</a>
   &nbsp;·&nbsp; <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 Native Nuke plugins (NDK) over the NVIDIA Video Effects SDK. Each node takes a float plate, handles
 the colour encoding the NVIDIA models expect (display-referred 0..1) and gives float back; values above 1
 keep their level instead of coming back as flat white. `sRTX-vX.Y-win64.zip` covers Nuke 15.1, 16.1, 17.0
-and 17.1 on Windows x64.
+and 17.1 on Windows x64. A **Linux beta** of the three RTX Video nodes is a separate download:
+see [Linux (beta)](#linux-beta).
 
 <p align="center"><img src="docs/collage.png" alt="The seven sRTX node panels" width="100%"></p>
 
@@ -215,6 +218,58 @@ Studio / pipeline install: any directory on `NUKE_PATH` works the same way. Each
 `init.py` picks the build for the running Nuke; if there is none, the Nuke console says
 `sRTX...: no build for Nuke X.Y`.
 
+## Linux (beta)
+
+`sRTX-vX.Y-beta-linux64.zip`: the three **RTX Video** nodes (sRTXSuperRes, sRTXFrameGen, sRTXVideoHDR) for
+Nuke 15.1, 16.1, 17.0 and 17.1 on Linux x86_64. The four Maxine nodes are Windows only: NVIDIA's Linux
+Video Effects SDK is a server product (NGC account, data-centre GPU models, NVIDIA AI Enterprise terms), not
+something a workstation user can just install.
+
+**What is tested.** The plugins are built on AlmaLinux 8 with gcc 11.2.1, the platform Foundry builds Linux
+Nuke with.
+
+| | Result |
+|---|---|
+| **sRTXSuperRes**, **sRTXVideoHDR**, **sRTXFrameGen** on a Linux workstation | ✅ all three work: Nuke 17.1, Linux Mint 22.3, GeForce RTX 4070 Ti, driver 620.73 (reported by a tester) |
+| Linux Nuke 16.1v5 under WSL2, RTX PRO 6000 Blackwell: nodes load, `get_runtime.sh`, sRTXFrameGen bit-identical to the Windows build | ✅ |
+| A node created before `get_runtime.sh` ran works once the runtime is there | ✅ |
+| WSL2 itself | ⚠️ sRTXFrameGen only: under WSL2 NVIDIA's NGX does not create the SuperRes / VideoHDR models (`NvVFX_Load` error) |
+
+It is still a beta: one workstation so far. If you run it, please tell how it went in
+[Issues](https://github.com/AlesUshakou/sRTX/issues) (distribution, Nuke version, GPU, driver).
+
+**Requirements:** Linux x86_64 with glibc 2.28 or newer (Rocky / Alma / RHEL 8 and later, as Nuke itself),
+NVIDIA RTX GPU, NVIDIA driver 570.65 or newer, `curl` or `wget`, `python3` or `unzip`.
+
+**Install:**
+
+1. Download `sRTX-vX.Y-beta-linux64.zip` from the
+   [releases](https://github.com/AlesUshakou/sRTX/releases) and unzip it. You get one folder, `sRTX`:
+
+   ```
+   sRTX/
+     get_runtime.sh              downloads NVIDIA's runtime for the three nodes (step 2)
+     init.py, menu.py            add the node folders and the sTools > sRTX menu in the Nodes toolbar
+     sTools.png                  the menu icon
+     sRTXSuperRes/  sRTXFrameGen/  sRTXVideoHDR/
+       15.1/ 16.1/ 17.0/ 17.1/   the plugin (.so) per Nuke version
+       runtime/                  NVIDIA libraries land here
+       init.py, README.md
+   ```
+
+2. Run `bash sRTX/get_runtime.sh`. It downloads NVIDIA's `nvidia-vfx` 0.2.0.0 wheel for Linux from
+   [pypi.nvidia.com](https://pypi.nvidia.com/nvidia-vfx/) once (about 420 MB), checks its SHA-256 and puts only
+   the libraries each node needs into that node's `runtime/`. By downloading you accept NVIDIA's terms.
+   Nothing to download by hand.
+3. Put the `sRTX` folder into `~/.nuke/` and add to `~/.nuke/init.py`:
+
+   ```python
+   nuke.pluginAddPath('./sRTX')
+   ```
+
+4. Restart Nuke. The nodes are in the **sTools** menu of the Nodes toolbar, submenu **sRTX**, or press Tab and
+   type the name.
+
 ## Notes
 
 - The first frame in a session loads the model: about 1 s, up to 15-17 s the very first time on a machine
@@ -230,7 +285,8 @@ Studio / pipeline install: any directory on `NUKE_PATH` works the same way. Each
 | Message / symptom | Meaning |
 |---|---|
 | `Unknown command sRTX...` | The `sRTX` folder is not on the plugin path, or no build for this Nuke version (see the console). |
-| `NVIDIA runtime file not found` (RTX Video nodes) | `sRTX\get_runtime.bat` has not run, or `runtime dir` points elsewhere. |
+| `NVIDIA runtime file not found` (RTX Video nodes) | `sRTX\get_runtime.bat` (Linux: `sRTX/get_runtime.sh`) has not run, or `runtime dir` points elsewhere. |
+| Linux: `NvVFX_Load` error on sRTXSuperRes / sRTXVideoHDR | NVIDIA's NGX could not create the model. Known under WSL2 (use a native Linux install); otherwise check the driver (570.65+) and please report it in Issues. |
 | `NVIDIA Video Effects SDK not found` (Maxine nodes) | Install the SDK; run `check_sdk.bat` to see what is missing. |
 | A Maxine model fails to load | The installed SDK is for another GPU architecture: `check_sdk.bat` names the right installer. |
 | `the input must be at least ... pixels` | Artifact Reduction / Upscale need 90 px, Denoise 80 px, Green Screen 288 px high. |
